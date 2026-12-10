@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ArrowUpRight, Check, Instagram, Menu, Plus, Sparkles, X } from 'lucide-vue-next'
+import { ArrowUpRight, Check, Instagram, Menu, Moon, Plus, Sparkles, Sun, X } from 'lucide-vue-next'
 
 type Treatment = {
   id: string
@@ -34,6 +34,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, ''
 const DEPOSIT_PERCENT = Number.parseInt(import.meta.env.VITE_DEPOSIT_PERCENT || '30', 10)
 
 const menuOpen = ref(false)
+const isDark = ref(false)
 const activeFilter = ref('All')
 const selectedTreatment = ref('botanical-facial')
 const paymentOption = ref<'deposit' | 'full'>('deposit')
@@ -253,6 +254,12 @@ function changeReview(direction: number) {
   activeReview.value = (activeReview.value + direction + reviews.length) % reviews.length
 }
 
+function toggleTheme() {
+  isDark.value = !isDark.value
+  localStorage.setItem('soma-theme', isDark.value ? 'dark' : 'light')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark.value ? '#1d2922' : '#f2f0e8')
+}
+
 function closeMenu() {
   menuOpen.value = false
 }
@@ -385,12 +392,15 @@ async function handlePaymentReturn() {
 }
 
 onMounted(() => {
+  const savedTheme = localStorage.getItem('soma-theme')
+  isDark.value = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark.value ? '#1d2922' : '#f2f0e8')
   void handlePaymentReturn()
 })
 </script>
 
 <template>
-  <div class="site-shell">
+  <div class="site-shell" :class="{ 'theme-dark': isDark }">
     <div class="announcement-bar">
       <div class="announcement-track">
         <span>TAKE A BREATH.</span><b>✳</b><span>STAY A LITTLE LONGER.</span><b>✳</b>
@@ -412,6 +422,7 @@ onMounted(() => {
         <a href="#the-spa" @click="closeMenu">THE SPA</a>
         <a href="#spa-days" @click="closeMenu">SPA DAYS</a>
         <a href="#contact" @click="closeMenu">FIND YOUR CALM</a>
+        <button class="theme-toggle" type="button" :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'" :aria-pressed="isDark" @click="toggleTheme"><Sun v-if="isDark" :size="15" /><Moon v-else :size="15" /><span>{{ isDark ? 'LIGHT' : 'DARK' }}</span></button>
         <a class="nav-book-link" href="#book" @click="closeMenu">BOOK A VISIT <ArrowUpRight :size="15" /></a>
       </nav>
     </header>
