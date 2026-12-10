@@ -128,6 +128,9 @@ async function createCheckout(request, env) {
   if (!["deposit", "full"].includes(paymentOption)) {
     return json({ error: "Choose either a deposit or full payment." }, 400);
   }
+  if (body.privacyAccepted !== true) {
+    return json({ error: "Please confirm the booking privacy notice before continuing." }, 400);
+  }
   if (!isValidDate(bookingDate)) {
     return json({ error: "Choose a valid date that is not in the past." }, 400);
   }
@@ -171,13 +174,13 @@ async function createCheckout(request, env) {
   // One conditional insert prevents two customers from reserving overlapping time slots.
   const inserted = await env.DB.prepare(`
     INSERT INTO bookings (
-      id, access_token_hash, customer_name, customer_email, guest_note,
+      id, access_token_hash, customer_name, customer_email, guest_note, privacy_notice_accepted,
       service_id, service_name, duration_minutes, payment_option,
       total_amount_cents, amount_due_cents, currency,
       booking_date, booking_time, start_minute, end_minute,
       status, created_at, expires_at
     )
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ZAR', ?, ?, ?, ?, 'pending_payment', ?, ?
+    SELECT ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, 'ZAR', ?, ?, ?, ?, 'pending_payment', ?, ?
     WHERE NOT EXISTS (
       SELECT 1 FROM bookings
       WHERE booking_date = ?
@@ -253,8 +256,8 @@ async function createCheckout(request, env) {
 }
 
 async function getBookingStatus(request, env, bookingId) {
-  const url = new URL(request.url);
-  const token = url.searchParams.get("token") || "";
+  const authorization = request.headers.get("Authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!token || token.length > 128) return json({ error: "Booking access token is required." }, 401);
 
   const tokenHash = await sha256(token);
@@ -586,7 +589,7 @@ export default {
         : json({ error: "Invalid booking reference." }, 400);
     } else if (url.pathname.startsWith("/api/bookings/") &&
       url.pathname.endsWith("/cancel") && request.method === "POST") {
-      const match = url.pathname.match(/^\\/api\\/bookings\\/([0-9a-f-]+)\\/cancel$/i);
+      const match = url.pathname.match(/^\/api\/bookings\/([0-9a-f-]+)\/cancel$/i);
       response = match
         ? await cancelBooking(request, env, match[1])
         : json({ error: "Invalid booking reference." }, 400);
