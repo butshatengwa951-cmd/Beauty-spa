@@ -493,7 +493,7 @@ async function handleYocoWebhook(request, env, ctx) {
       UPDATE bookings
       SET status = 'confirmed', yoco_payment_id = ?, confirmed_at = ?
       WHERE id = ?
-        AND status IN ('pending_payment', 'expired')
+        AND status IN ('pending_payment', 'expired', 'payment_failed')
         AND NOT EXISTS (
           SELECT 1 FROM bookings other
           WHERE other.id != bookings.id
