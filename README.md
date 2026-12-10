@@ -1,6 +1,6 @@
-# OFFSCRIPT Beauty Club
+# SŌMA Beauty Spa
 
-An editorial-style beauty and wellness landing page built with Vue 3, TypeScript and Vite. Designed to deploy as a **Render Static Site** — no Node web service or backend deployment is required for the frontend.
+An editorial-style beauty spa website built with Vue 3, TypeScript and Vite. Designed to deploy as a **Render Static Site** — no backend service or Node web service is required to serve the frontend.
 
 ## Run locally
 
@@ -20,25 +20,25 @@ Vite writes the production site to `dist/`.
 
 ## Deploy to Render
 
-Create a new **Static Site** in Render and connect this repository.
+Create a new **Static Site** in Render and connect this repository:
 
 - **Branch:** `main`
 - **Build command:** `npm install && npm run build`
 - **Publish directory:** `dist`
 
-Alternatively, use the included `render.yaml` Blueprint. Render builds the site and serves the generated files from its CDN.
+Alternatively, use the included `render.yaml` Blueprint. Render builds the site and serves the generated files as static assets.
 
-## Current demo content
+## Before publishing for a real spa
 
-The OFFSCRIPT name, sample treatment names/prices, imagery and review text are creative placeholders. Replace them with the actual salon's brand, service menu, pricing, location, contact information and verified customer reviews before launch.
+The SŌMA name and identity are a creative working concept. Replace them with the spa's approved business name, logo and brand assets if different. Also replace the sample treatment menu, package inclusions, prices, imagery, contact/location details and sample testimonial copy with accurate business information. The sample prices are placeholders, not an advertised price list.
 
-The appointment form currently provides a client-side preview only. It does not send, store or confirm bookings. A static site can connect to a third-party booking platform or a hosted form service without requiring a backend service on Render.
+The booking form currently validates fields and displays an on-page enquiry preview only. It does not transmit or store personal details and does not confirm appointments. Connect a booking platform or static-friendly form service (for example, a hosted form endpoint) before collecting real enquiries.
 
-## Payments without deploying a backend
+## Payments without a backend deployment
 
-For a simple launch, use a hosted checkout or payment link from a payment provider and link to it from the site. For example, Yoco offers payment links for collecting appointment deposits. A custom checkout flow that creates payment sessions and verifies payment notifications securely requires server-side logic; never put secret API keys in frontend code.
+A static website can link to a payment provider's hosted payment page or payment link for deposits and payments. A custom payment flow that creates checkout sessions or securely verifies payment notifications needs trusted server-side logic; do not put secret payment API keys in frontend code.
 
-## Tech
+## Tech stack
 
 - Vue 3
 - TypeScript
