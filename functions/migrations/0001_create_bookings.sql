@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   customer_name TEXT NOT NULL,
   customer_email TEXT NOT NULL,
   guest_note TEXT,
+  privacy_notice_accepted INTEGER NOT NULL DEFAULT 0,
   service_id TEXT NOT NULL,
   service_name TEXT NOT NULL,
   duration_minutes INTEGER NOT NULL,
