@@ -31,7 +31,7 @@ type Package = {
 type BookingStatus = 'idle' | 'checking' | 'confirmed' | 'expired' | 'payment_failed' | 'payment_received_conflict'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
-const DEPOSIT_PERCENT = 30
+const DEPOSIT_PERCENT = Number.parseInt(import.meta.env.VITE_DEPOSIT_PERCENT || '30', 10)
 
 const menuOpen = ref(false)
 const activeFilter = ref('All')
@@ -42,6 +42,7 @@ const guestEmail = ref('')
 const preferredDate = ref('')
 const preferredTime = ref('10:00')
 const guestNote = ref('')
+const privacyAccepted = ref(false)
 const isSubmitting = ref(false)
 const formError = ref('')
 const bookingStatus = ref<BookingStatus>('idle')
@@ -280,6 +281,7 @@ async function startCheckout() {
         customerName: guestName.value,
         customerEmail: guestEmail.value,
         guestNote: guestNote.value,
+        privacyAccepted: privacyAccepted.value,
         serviceId: selectedTreatment.value,
         paymentOption: paymentOption.value,
         bookingDate: preferredDate.value,
@@ -303,7 +305,7 @@ async function startCheckout() {
 async function readBookingStatus(bookingId: string, accessToken: string) {
   const response = await fetch(
     `${API_BASE_URL}/api/bookings/${encodeURIComponent(bookingId)}/status?token=${encodeURIComponent(accessToken)}`,
-    { headers: { Accept: 'application/json' } },
+    { headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}` } },
   )
   const data = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(data.error || 'We could not retrieve this booking.')
@@ -618,6 +620,10 @@ onMounted(() => {
           </div>
           <label class="field-label" for="guest-note">ANYTHING ELSE WE SHOULD KNOW? (OPTIONAL)</label>
           <textarea id="guest-note" v-model="guestNote" rows="3" maxlength="500" placeholder="A treatment preference, special occasion or question..."></textarea>
+          <label class="privacy-consent">
+            <input v-model="privacyAccepted" type="checkbox" required />
+            <span>I understand that my contact details and booking preferences will be used to arrange this spa visit.</span>
+          </label>
           <button class="button button-dark booking-submit" type="submit" :disabled="isSubmitting">
             {{ isSubmitting ? 'CONNECTING TO YOCO…' : 'CONTINUE TO SECURE PAYMENT' }} <ArrowUpRight :size="17" />
           </button>
