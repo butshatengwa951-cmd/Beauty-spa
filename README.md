@@ -49,3 +49,8 @@ The SŌMA identity, sample prices, package details, durations, opening hours (09
 The email confirmation integration is optional and requires a verified sender domain and Resend API key. Without that configuration, the payment webhook still marks the booking as confirmed in D1 and the browser can display the verified booking status, but email notifications will not be sent.
 
 Publish an appropriate privacy notice and booking/cancellation policy before collecting real customer information.
+
+
+## Appearance
+
+Dreamlike light and dark themes are available from the navigation toggle. The choice is saved in local storage; first-time visitors inherit their operating-system preference.
