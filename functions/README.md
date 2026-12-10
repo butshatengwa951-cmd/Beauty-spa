@@ -52,9 +52,11 @@ npx wrangler deploy --config functions/wrangler.toml
 
 Copy the Worker URL, for example `https://soma-spa-api.<your-account>.workers.dev`.
 
-## 3. Register the Yoco webhook
+## 3. Verify the site with Yoco and register the test webhook
 
-In the Yoco developer / e-Commerce integration area, create or copy a **test-mode** secret key. Register the webhook once the Worker has been deployed:
+In the Yoco App or web dashboard, open **Sales → e-Commerce integrations → Checkout API → How to connect**. Add the public Render website origin under **Verified domains**. Yoco reviews the domain before enabling live keys; test keys can be used while building.
+
+After the Worker has been deployed, create or copy a **test-mode** secret key and register its webhook:
 
 **Windows PowerShell**
 
@@ -80,6 +82,8 @@ npx wrangler secret put YOCO_WEBHOOK_SECRET --config functions/wrangler.toml
 
 Paste the returned `whsec_...` value when prompted. Do not commit it to Git.
 
+The webhook registration creates a signing secret that is shown only once. If you register a separate live-mode webhook later, save its signing secret too. This Worker is configured for one Yoco key/mode at a time; before switching to live, replace both `YOCO_SECRET_KEY` and `YOCO_WEBHOOK_SECRET` with the live values.
+
 ## 4. Connect the static frontend
 
 In the Render Static Site environment settings, add:
@@ -91,7 +95,19 @@ In the Render Static Site environment settings, add:
 
 Trigger a new static-site deploy so Vite includes the API URL in the build.
 
-## 5. Optional confirmation emails
+## 5. Switch from test mode to live mode
+
+After Yoco approves the Render domain and you have completed sandbox tests:
+
+1. Copy the live Checkout API secret key from Yoco.
+2. Update the Worker secret `YOCO_SECRET_KEY` with the live key.
+3. Register a live webhook against the same Worker URL using the live key and save the new returned `whsec_...` secret.
+4. Replace `YOCO_WEBHOOK_SECRET` with that live webhook secret.
+5. Run one small real payment and verify the booking and payout in Yoco before sharing the site publicly.
+
+Do not use test keys for real payments, and never place either secret in a `VITE_*` frontend variable.
+
+## 6. Optional confirmation emails
 
 The booking status is confirmed in D1 as soon as a signed Yoco payment notification has been verified against Yoco's checkout record. For customer and spa-owner email notices, create a Resend account, verify a sender domain and set:
 
