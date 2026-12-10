@@ -1,47 +1,51 @@
 # SŌMA Beauty Spa
 
-An editorial-style beauty spa website built with Vue 3, TypeScript and Vite. Designed to deploy as a **Render Static Site** — no backend service or Node web service is required to serve the frontend.
+An editorial-style beauty spa website built with Vue 3, TypeScript and Vite. The public website is a **Render Static Site**; the optional booking/payment API is a small serverless Cloudflare Worker rather than a long-running backend server.
 
-## Run locally
+## Run the frontend locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Production build
+## Build and checks
 
 ```bash
 npm run build
+npm run check:worker
 npm run preview
 ```
 
 Vite writes the production site to `dist/`.
 
-## Deploy to Render
+## Deploy the static website to Render
 
-Create a new **Static Site** in Render and connect this repository:
+Create a **Static Site** using this repository:
 
-- **Branch:** `main`
-- **Build command:** `npm install && npm run build`
-- **Publish directory:** `dist`
+- Branch: `main`
+- Build command: `npm install && npm run build`
+- Publish directory: `dist`
 
-Alternatively, use the included `render.yaml` Blueprint. Render builds the site and serves the generated files as static assets.
+Set `VITE_API_BASE_URL` in the Render environment to the Cloudflare Worker origin after the Worker is deployed. Set `VITE_DEPOSIT_PERCENT` to the same percentage configured on the Worker (sample default: `30`). Rebuild the static site after changing either variable.
 
-## Before publishing for a real spa
+## Payments and booking confirmation
 
-The SŌMA name and identity are a creative working concept. Replace them with the spa's approved business name, logo and brand assets if different. Also replace the sample treatment menu, package inclusions, prices, imagery, contact/location details and sample testimonial copy with accurate business information. The sample prices are placeholders, not an advertised price list.
+For automatic booking confirmation, the repository includes:
 
-The booking form currently validates fields and displays an on-page enquiry preview only. It does not transmit or store personal details and does not confirm appointments. Connect a booking platform or static-friendly form service (for example, a hosted form endpoint) before collecting real enquiries.
+- `functions/src/index.js`: Cloudflare Worker API for Yoco checkout creation, signed webhook verification, checkout status validation and booking-status reads.
+- `functions/migrations/`: Cloudflare D1 booking tables and webhook event de-duplication.
+- `functions/scripts/register-yoco-webhook.mjs`: one-time Yoco webhook registration helper.
+- `functions/README.md`: deployment, secrets and Yoco setup instructions.
 
-## Payments without a backend deployment
+The customer may pay a deposit or the full amount. The API calculates the payable amount from its own catalogue, holds overlapping appointment times during checkout and only confirms an appointment after it verifies the signed Yoco webhook and retrieves the completed checkout from Yoco.
 
-A static website can link to a payment provider's hosted payment page or payment link for deposits and payments. A custom payment flow that creates checkout sessions or securely verifies payment notifications needs trusted server-side logic; do not put secret payment API keys in frontend code.
+The website stays static on Render. Cloudflare Worker + D1 provide only the trusted server-side piece that payment verification and booking storage require.
 
-## Tech stack
+## Before accepting real bookings
 
-- Vue 3
-- TypeScript
-- Vite
-- lucide-vue-next
-- CSS
+The SŌMA identity, sample prices, package details, durations, opening hours (09:00–18:00), 30% deposit, sample testimonials and imagery are placeholders. Confirm the business's real identity, prices, availability, policies, contact details and actual client reviews before launch.
+
+The email confirmation integration is optional and requires a verified sender domain and Resend API key. Without that configuration, the payment webhook still marks the booking as confirmed in D1 and the browser can display the verified booking status, but email notifications will not be sent.
+
+Publish an appropriate privacy notice and booking/cancellation policy before collecting real customer information.
