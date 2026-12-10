@@ -10,7 +10,7 @@ The Vue website remains a static Render site. This folder contains the small ser
 - **Yoco Checkout API:** hosts the card payment page.
 - **Optional Resend:** sends booking confirmation emails after a verified payment.
 
-The browser never receives the Yoco secret key or webhook signing secret.
+The browser never receives the Yoco secret key or webhook signing secret. Booking status checks use a random access token sent as an Authorization header, not as a URL parameter.
 
 ## 1. Create the D1 database
 
@@ -34,7 +34,7 @@ npx wrangler d1 migrations apply soma-spa-bookings --remote --config functions/w
 Edit `functions/wrangler.toml`:
 
 - Set `FRONTEND_ORIGIN` to the exact Render static-site origin (no trailing slash).
-- Keep `DEPOSIT_PERCENT = "30"` or change it to the spa's approved deposit percentage.
+- Keep `DEPOSIT_PERCENT = "30"` or change it to the spa's approved deposit percentage. Set the same value in the Render variable `VITE_DEPOSIT_PERCENT` so the page shows the same amount.
 - Set the database ID from step 1.
 - Change `EMAIL_FROM` to a sender address on a domain verified with your email provider.
 
@@ -86,6 +86,8 @@ In the Render Static Site environment settings, add:
 
 - Key: `VITE_API_BASE_URL`
 - Value: your Worker origin, e.g. `https://soma-spa-api.<your-account>.workers.dev`
+- Key: `VITE_DEPOSIT_PERCENT`
+- Value: `30` (or the same approved percentage configured in the Worker)
 
 Trigger a new static-site deploy so Vite includes the API URL in the build.
 
