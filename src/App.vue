@@ -233,15 +233,19 @@ function formatZar(cents: number) {
   }).format(cents / 100)
 }
 
-function chooseTreatment(id: string) {
-  selectedTreatment.value = id
-  formError.value = ''
-  bookingStatus.value = 'idle'
+function updateAvailableTime() {
   if (!availableTimes.value.includes(preferredTime.value)) {
     preferredTime.value = availableTimes.value.includes('10:00')
       ? '10:00'
       : (availableTimes.value[0] || '09:00')
   }
+}
+
+function chooseTreatment(id: string) {
+  selectedTreatment.value = id
+  formError.value = ''
+  bookingStatus.value = 'idle'
+  updateAvailableTime()
   document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' })
 }
 
@@ -589,7 +593,7 @@ onMounted(() => {
           <label class="field-label" for="guest-email">YOUR EMAIL</label>
           <input id="guest-email" v-model="guestEmail" type="email" placeholder="Where can we reach you?" autocomplete="email" maxlength="254" required />
           <label class="field-label" for="treatment-choice">WHAT WOULD YOU LIKE TO EXPERIENCE?</label>
-          <select id="treatment-choice" v-model="selectedTreatment" required @change="formError = ''">
+          <select id="treatment-choice" v-model="selectedTreatment" required @change="updateAvailableTime(); formError = ''">
             <optgroup label="Treatments">
               <option v-for="treatment in treatments" :key="treatment.id" :value="treatment.id">{{ treatment.name }} — {{ treatment.price }}</option>
             </optgroup>
