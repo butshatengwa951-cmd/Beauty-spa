@@ -78,7 +78,8 @@ function nowInSouthAfrica() {
 
 function isValidDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(value + "T00:00:00+02:00");
+  const [year, month, day] = value.split("-").map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
   return Number.isFinite(parsed.getTime()) &&
     parsed.toISOString().slice(0, 10) === value &&
     value >= nowInSouthAfrica();
@@ -259,7 +260,7 @@ async function getBookingStatus(request, env, bookingId) {
   const tokenHash = await sha256(token);
   const booking = await env.DB.prepare(`
     SELECT id, access_token_hash, status, service_name, booking_date, booking_time,
-           payment_option, total_amount_cents, amount_due_cents, currency, confirmed_at
+           payment_option, total_amount_cents, amount_due_cents, currency, confirmed_at, expires_at
     FROM bookings WHERE id = ?
   `).bind(bookingId).first();
 
@@ -287,6 +288,33 @@ async function getBookingStatus(request, env, bookingId) {
     currency: booking.currency,
     confirmedAt: booking.confirmed_at,
   });
+}
+
+
+async function cancelBooking(request, env, bookingId) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid cancellation request." }, 400);
+  }
+  const token = typeof body.accessToken === "string" ? body.accessToken : "";
+  if (!token || token.length > 128) return json({ error: "Booking access token is required." }, 401);
+
+  const tokenHash = await sha256(token);
+  const updated = await env.DB.prepare(`
+    UPDATE bookings SET status = 'expired'
+    WHERE id = ? AND access_token_hash = ? AND status = 'pending_payment'
+  `).bind(bookingId, tokenHash).run();
+
+  if (updated.meta?.changes === 1) return json({ status: "expired" });
+
+  const current = await env.DB.prepare(
+    "SELECT status FROM bookings WHERE id = ? AND access_token_hash = ?",
+  ).bind(bookingId, tokenHash).first();
+
+  if (!current) return json({ error: "This booking could not be found." }, 404);
+  return json({ status: current.status });
 }
 
 function base64ToBytes(value) {
@@ -555,6 +583,12 @@ export default {
       const match = url.pathname.match(/^\/api\/bookings\/([0-9a-f-]+)\/status$/i);
       response = match
         ? await getBookingStatus(request, env, match[1])
+        : json({ error: "Invalid booking reference." }, 400);
+    } else if (url.pathname.startsWith("/api/bookings/") &&
+      url.pathname.endsWith("/cancel") && request.method === "POST") {
+      const match = url.pathname.match(/^\\/api\\/bookings\\/([0-9a-f-]+)\\/cancel$/i);
+      response = match
+        ? await cancelBooking(request, env, match[1])
         : json({ error: "Invalid booking reference." }, 400);
     } else if (url.pathname === "/api/webhooks/yoco" && request.method === "POST") {
       response = await handleYocoWebhook(request, env, ctx);
