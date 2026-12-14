@@ -456,3 +456,64 @@ img { display: block; width: 100%; }
   .footer-top { grid-template-columns: 1fr; }
   .footer-note,.footer-links { grid-column: auto; grid-row: auto; }
 }
+
+
+/* RESPONSIVE POLISH — small-screen readability, touch targets and overflow */
+html, body { max-width: 100%; overflow-x: clip; }
+.site-shell { min-width: 0; }
+.site-shell img { max-width: 100%; }
+.site-shell button, .site-shell a { touch-action: manipulation; }
+.site-shell :focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .site-header { gap: 14px; }
+  .mobile-menu-button { width: 44px; height: 44px; flex: 0 0 44px; }
+  .main-nav {
+    z-index: 35;
+    max-height: calc(100vh - 108px);
+    max-height: calc(100dvh - 108px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .main-nav > a { display: flex; align-items: center; min-height: 44px; font-size: 9px; line-height: 1.45; }
+  .main-nav .nav-book-link { min-height: 48px; }
+  .announcement-bar { flex-wrap: wrap; font-size: 8px; line-height: 1.45; padding-inline: 14px; }
+  .section-overline, .eyebrow, .section-index, .treatment-topline > p,
+  .treatments-aside > span, .service-topline, .service-price, .service-tag,
+  .service-index, .package-meta, .package-note, .ritual-step > span:first-child,
+  .review-byline, .review-demo-note, .form-topline, .field-label,
+  .form-disclaimer, .footer-links > span, .footer-brand > p,
+  .footer-bottom, .booking-contact-note { font-size: 8px; line-height: 1.55; }
+  .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .filter-button { min-height: 42px; padding: 10px 14px; }
+  .booking-form { width: 100%; min-width: 0; }
+  .booking-form input:not([type="radio"]):not([type="checkbox"]),
+  .booking-form select, .booking-form textarea {
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .booking-form textarea { min-height: 104px; padding-block: 12px; }
+  .payment-choice { min-height: 64px; }
+  .privacy-consent { align-items: flex-start; line-height: 1.5; }
+  .booking-submit { width: 100%; min-height: 50px; justify-content: center; }
+  .footer-bottom { gap: 10px 16px; }
+  .footer-links a { display: inline-flex; align-items: center; min-height: 42px; }
+}
+
+@media (max-width: 480px) {
+  .announcement-bar { gap: 7px 12px; padding: 7px 12px; }
+  .site-header { padding-inline: 18px; }
+  .hero-section { padding-inline: 18px; }
+  .hero-copy h1 { font-size: clamp(62px, 15vw, 82px); }
+  .hero-visual { min-height: clamp(310px, 92vw, 370px); }
+  .intro-heading h2, .treatments-heading-row h2, .packages-heading h2,
+  .ritual-heading h2, .booking-heading h2 { font-size: clamp(54px, 13vw, 68px); }
+  .service-title-line h3 { font-size: clamp(25px, 7vw, 30px); }
+  .booking-section { padding-inline: 18px; }
+  .booking-form { padding: 20px 16px; }
+  .form-topline { flex-wrap: wrap; gap: 8px 12px; }
+  .field-label, .form-disclaimer { font-size: 8px; }
+  .footer-top { grid-template-columns: 1fr; gap: 28px; }
+  .footer-note, .footer-links { grid-column: auto; grid-row: auto; }
+  .footer-bottom { align-items: flex-start; flex-direction: column; }
+}
